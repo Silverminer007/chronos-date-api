@@ -1,6 +1,7 @@
 package de.chronos_live.chronos_date_api.application.ports;
 
 import de.chronos_live.chronos_date_api.application.events.AppointmentParticipationStatusPendingReminderEvent;
+import de.chronos_live.chronos_date_api.application.events.AppointmentReminderEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -10,9 +11,14 @@ public class ReminderEventCDIAdapter implements ReminderEventPort {
     @Inject
     Event<AppointmentParticipationStatusPendingReminderEvent> appointmentParticipationStatusPendingReminderEvent;
 
+    @Inject
+    Event<AppointmentReminderEvent> appointmentReminderEventEvent;
+
     @Override
     public void sendReminder(long appointmentId) {
-
+        appointmentReminderEventEvent.fire(
+                new AppointmentReminderEvent(appointmentId)
+        );
     }
 
     @Override
