@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import de.chronos_live.chronos_date_api.application.events.*;
 import de.chronos_live.chronos_date_api.application.ports.NotificationPort;
 import de.chronos_live.chronos_date_api.domain.*;
+import de.chronos_live.chronos_date_api.dto.AppointmentParticipationSummary;
 import de.chronos_live.chronos_date_api.mapper.GroupMapper;
 import de.chronos_live.chronos_date_api.mapper.PushAppointmentMapper;
 import io.micrometer.core.annotation.Timed;
@@ -20,6 +21,7 @@ import jakarta.json.JsonObject;
 import jakarta.transaction.Transactional;
 import org.jboss.logging.Logger;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -88,6 +90,30 @@ public class WebPushService {
             return objectMapper.writeValueAsString(this.appointmentMapper.toDto(appointment));
         } catch (JsonProcessingException e) {
             LOGGER.error("Failed to parse appointment while trying to send notification", e);
+            return null;
+        }
+    }
+
+    private String getAndParseAppointmentParticipationSummary(Long appointmentId) {
+        List<String> approved = new ArrayList<>();
+        List<String> rejected = new ArrayList<>();
+        List<String> pending = new ArrayList<>();
+        for (AppointmentParticipation participation : appointmentParticipationQueryService.getParticipants(appointmentId)) {
+            if (ParticipationStatus.APPROVED.equals(participation.getStatus())) {
+                approved.add(participation.getUser().getName());
+            } else if (ParticipationStatus.REJECTED.equals(participation.getStatus())) {
+                rejected.add(participation.getUser().getName());
+            } else {
+                pending.add(participation.getUser().getName());
+            }
+        }
+
+        AppointmentParticipationSummary appointmentParticipationSummary = new AppointmentParticipationSummary(approved, rejected, pending);
+
+        try {
+            return objectMapper.writeValueAsString(appointmentParticipationSummary);
+        } catch (JsonProcessingException e) {
+            LOGGER.error("Failed to parse appointment participation summary while trying to send notification", e);
             return null;
         }
     }
@@ -428,6 +454,26 @@ public class WebPushService {
         this.sendToParticipants(event.appointmentId(),
                 ap -> ParticipationStatus.PENDING.equals(ap.getStatus())
                         && this.settingsService.sendAppointmentParticipationStatusPendingReminderNotification(ap),
+                payload.toString());
+    }
+
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    public void onAppointmentParticipationSummary(@Observes(during = TransactionPhase.AFTER_SUCCESS) AppointmentParticipationSummaryEvent event) {
+        String appointmentJson = this.getAndParseAppointment(event.appointmentId());
+        if (appointmentJson == null) {
+            return;
+        }
+
+        String appointmentParticipationSummaryJson = this.getAndParseAppointmentParticipationSummary(event.appointmentId());
+
+        JsonObject payload = Json.createObjectBuilder()
+                .add("type", "PARTICIPATION_SUMMARY")
+                .add("appointment", appointmentJson)
+                .add("participation_summary", appointmentParticipationSummaryJson)
+                .build();
+
+        this.sendToParticipants(event.appointmentId(),
+                ap -> UserRole.RESPONSIBLE.equals(ap.getRole()),
                 payload.toString());
     }
 
