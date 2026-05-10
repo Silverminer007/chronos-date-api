@@ -111,6 +111,7 @@ class AppointmentParticipationServiceTest {
     private static Appointment buildAppointment() {
         Appointment a = new Appointment();
         a.id = APPOINTMENT_ID;
+        a.setVersion(0L);
         a.setName("Test Appointment");
         return a;
     }

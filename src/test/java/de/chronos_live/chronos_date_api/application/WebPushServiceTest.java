@@ -396,7 +396,7 @@ class WebPushServiceTest {
                     .thenReturn(List.of(participation(recipient)));
             when(settingsService.sendAppointmentMessageSentNotification(any())).thenReturn(true);
 
-            webPushService.onAppointmentMessageSent(new MessageSentEvent(MESSAGE_ID));
+            webPushService.onAppointmentMessageSent(new MessageSentEvent(APPOINTMENT_ID, ACTING_USER_ID, MESSAGE_ID));
 
             String payload = capturePayload(TARGET_USER_ID);
             assertThat(payload)
@@ -408,7 +408,7 @@ class WebPushServiceTest {
         void does_nothing_when_message_not_found() {
             when(messageQueryService.getMessage(MESSAGE_ID)).thenReturn(null);
 
-            webPushService.onAppointmentMessageSent(new MessageSentEvent(MESSAGE_ID));
+            webPushService.onAppointmentMessageSent(new MessageSentEvent(APPOINTMENT_ID, ACTING_USER_ID, MESSAGE_ID));
 
             verifyNoInteractions(notificationPort);
         }

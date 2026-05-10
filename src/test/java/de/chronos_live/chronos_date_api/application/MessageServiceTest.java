@@ -107,6 +107,7 @@ class MessageServiceTest {
     private static Appointment buildAppointment(Instant start, Instant end) {
         Appointment a = new Appointment();
         a.id = APPOINTMENT_ID;
+        a.setVersion(0L);
         a.setStartTime(start);
         a.setEndTime(end);
         return a;
