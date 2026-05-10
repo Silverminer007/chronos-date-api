@@ -4,5 +4,5 @@ import de.chronos_live.chronos_date_api.domain.ParticipationStatus;
 
 public record AppointmentParticipationStatusChangedEvent(Long appointmentId, Long actingUserId,
                                                          ParticipationStatus newParticipationStatus,
-                                                         ParticipationStatus oldParticipationStatus) {
+                                                         ParticipationStatus oldParticipationStatus) implements AppointmentEvent {
 }

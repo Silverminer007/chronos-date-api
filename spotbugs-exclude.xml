@@ -77,4 +77,36 @@
         <Class name="de.chronos_live.chronos_date_api.application.WebPushService"/>
         <Bug pattern="RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE"/>
     </Match>
+    <Match>
+        <Class name="de.chronos_live.chronos_date_api.application.notifications.definitions.AppointmentCancelledNotification"/>
+        <Bug pattern="RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE"/>
+    </Match>
+    <Match>
+        <Class name="de.chronos_live.chronos_date_api.application.notifications.definitions.AppointmentMessageNotification"/>
+        <Bug pattern="RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE"/>
+    </Match>
+
+    <!--
+        NotificationDefinitionRegistry deliberately throws in its constructor to catch
+        programming errors (missing or duplicate NotificationDefinition beans) at
+        application startup. This is intentional fail-fast behavior, not a security risk.
+    -->
+    <Match>
+        <Class name="de.chronos_live.chronos_date_api.application.notifications.NotificationDefinitionRegistry"/>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+
+    <!--
+        RenderedContent and PushContent are internal notification-pipeline objects
+        passed within a single request scope. Defensive copies would add overhead
+        with no security benefit in this internal context.
+    -->
+    <Match>
+        <Class name="de.chronos_live.chronos_date_api.application.notifications.templates.RenderedContent"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Class name="de.chronos_live.chronos_date_api.application.notifications.channels.PushContent"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
 </FindBugsFilter>

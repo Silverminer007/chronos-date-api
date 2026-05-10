@@ -141,7 +141,7 @@ public class MessageService {
         message.setTimeStamp(timeStamp);
         message.persist();
 
-        this.messageSentEvent.fire(new MessageSentEvent(message.id));
+        this.messageSentEvent.fire(new MessageSentEvent(appointmentId, actingUserId, message.id));
 
         return message;
     }

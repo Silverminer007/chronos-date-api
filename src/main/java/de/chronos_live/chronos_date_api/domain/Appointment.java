@@ -12,7 +12,7 @@ import java.util.Set;
 @Data
 @Entity
 @Table(name = "appointment")
-public class Appointment extends PanacheEntity {
+public class Appointment extends PanacheEntity implements Versioned {
     private String name, description, venue;
     @Column(name = "start_time")
     private Instant startTime;
@@ -35,6 +35,9 @@ public class Appointment extends PanacheEntity {
     @EqualsAndHashCode.Exclude
     private Set<AppointmentGroupParticipation> groupParticipants;
 
+    @Version
+    private Long version = 0L;
+
     public Appointment(Appointment appointment) {
         this.name = appointment.name;
         this.description = appointment.description;
@@ -48,6 +51,7 @@ public class Appointment extends PanacheEntity {
         this.groupParticipants = appointment.groupParticipants;
         this.lastUpdate = Instant.now();
         this.createdAt = Instant.now();
+        this.version = 0L;
     }
 
     public Appointment(){}

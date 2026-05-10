@@ -1,4 +1,4 @@
 package de.chronos_live.chronos_date_api.application.events;
 
-public record AppointmentEditedEvent(Long appointmentId) {
+public record AppointmentEditedEvent(Long appointmentId)implements AppointmentEvent {
 }

@@ -1,6 +1,7 @@
 package de.chronos_live.chronos_date_api.application;
 
 import de.chronos_live.chronos_date_api.domain.Appointment;
+import de.chronos_live.chronos_date_api.domain.AppointmentQuerySettings;
 import de.chronos_live.chronos_date_api.domain.AppointmentStatus;
 import de.chronos_live.chronos_date_api.exception.ResourceNotFoundException;
 import de.chronos_live.chronos_date_api.infrastructure.AppointmentRepository;
@@ -19,6 +20,19 @@ public class AppointmentQueryService {
 
     public Appointment findById(Long id) {
         return Appointment.findById(id);
+    }
+
+    public Appointment getAppointment(Long appointmentId) {
+        return this.getAppointment(appointmentId, new AppointmentQuerySettings());
+    }
+
+    public Appointment getAppointment(Long appointmentId, AppointmentQuerySettings appointmentQuerySettings) {
+        return this.getAppointment(
+                appointmentId,
+                appointmentQuerySettings.isIncludeMessages(),
+                appointmentQuerySettings.isIncludeParticipants(),
+                appointmentQuerySettings.isIncludeGroups()
+        );
     }
 
     public Appointment getAppointment(Long appointmentId, boolean messages, boolean participants, boolean groupParticipants) {
