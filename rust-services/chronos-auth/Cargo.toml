@@ -1,0 +1,18 @@
+[package]
+name = "chronos-auth"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+jsonwebtoken = { workspace = true }
+serde = { workspace = true }
+reqwest = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+
+# Axum-Extractor ist optional — nicht jeder Consumer braucht axum
+axum = { workspace = true, optional = true }
+async-trait = "0.1.89"
+
+[features]
+axum-extractor = ["dep:axum"]
